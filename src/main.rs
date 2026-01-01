@@ -19,13 +19,18 @@ fn check_command(input: &str) -> bool {
 }
 
 fn main() {
-    start_line();
-    // We wait for user input here
-    let mut input = String::new();
-    io::stdin().read_line(&mut input).unwrap();
-    // Now we match the input to know if it's a valid command
-    if !check_command(&input) {
-        standard_print(format!("{}: command not found", input.trim()).as_str());  
-    };
-    // PENDING: Implement command execution logic here
+    loop {
+        start_line();
+        // We wait for user input here
+        let mut input = String::new();
+        io::stdin().read_line(&mut input).unwrap();
+        // Now we match the input to know if it's a valid command
+        if !check_command(&input) {
+            standard_print(format!("{}: command not found", input.trim()).as_str());
+            // Print a new line after the error message
+            standard_print("\n");
+            continue;
+        };
+        // PENDING: Implement command execution logic here
+    }
 }
