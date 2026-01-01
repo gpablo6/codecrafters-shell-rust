@@ -1,7 +1,7 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
 
-const VALID_COMMANDS : [&str; 0] = [];
+const VALID_COMMANDS : [&str; 1] = ["exit"];
 
 fn standard_print(text: &str) {
     print!("{}", text);
@@ -30,7 +30,12 @@ fn main() {
             // Print a new line after the error message
             standard_print("\n");
             continue;
-        };
-        // PENDING: Implement command execution logic here
+        } else {
+            match input.trim() {
+                // Break the loop if the command is "exit"
+                "exit" => break,
+                _ => {}
+            }
+        }
     }
 }
