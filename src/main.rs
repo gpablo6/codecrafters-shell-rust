@@ -1,8 +1,31 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
 
-fn main() {
-    // TODO: Uncomment the code below to pass the first stage
-    print!("$ ");
+const VALID_COMMANDS : [&str; 0] = [];
+
+fn standard_print(text: &str) {
+    print!("{}", text);
     io::stdout().flush().unwrap();
+}
+
+fn start_line() {
+    standard_print("$ ");
+}
+
+fn check_command(input: &str) -> bool {
+    let trimmed = input.trim();
+    // We compare the trimmed input against the valid commands
+    VALID_COMMANDS.contains(&trimmed)
+}
+
+fn main() {
+    start_line();
+    // We wait for user input here
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).unwrap();
+    // Now we match the input to know if it's a valid command
+    if !check_command(&input) {
+        standard_print(format!("{}: command not found", input.trim()).as_str());  
+    };
+    // PENDING: Implement command execution logic here
 }
