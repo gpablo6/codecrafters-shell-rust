@@ -101,6 +101,9 @@ fn type_command(args: &str) {
 fn execute_command(exec_info: &ExecutableInfo, args: &str) {
     let mut command = Command::new(&exec_info.full_path);
 
+    print!("Executing: {}", &exec_info.full_path);
+    print!(" with args: {}\n", args);
+
     if !args.is_empty() {
         let arg_list: Vec<&str> = args.split_whitespace().collect();
         command.args(&arg_list);
