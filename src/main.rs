@@ -2,6 +2,8 @@
 use std::io::{self, Write};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
+use std::process::{Command};
+use execute::Execute;
 
 const VALID_COMMANDS : [&str; 3] = ["exit", "echo", "type"];
 
@@ -29,12 +31,6 @@ fn extract_arguments(input: &str) -> &str {
     let mut parts = input.splitn(2, ' ');
     parts.next(); // Skip the command
     parts.next().unwrap_or("").trim()
-}
-
-fn check_command(input: &str) -> bool {
-    let trimmed = input.trim();
-    // We compare the trimmed input against the valid commands
-    VALID_COMMANDS.contains(&trimmed)
 }
 
 fn file_is_executable(file_path: &str) -> bool {
@@ -71,6 +67,18 @@ fn search_executable(target: &str) -> ExecutableInfo {
     }
 }
 
+fn check_command(input: &str) -> bool {
+    let trimmed = input.trim();
+    // We compare the trimmed input against the valid commands
+    if VALID_COMMANDS.contains(&trimmed) {
+        return true;
+    } else {
+        let exec_info = search_executable(trimmed);
+        return exec_info.valid;
+    }
+}
+
+
 fn echo_command(args: &str) {
     standard_print(args);
     standard_print("\n");
@@ -88,6 +96,17 @@ fn type_command(args: &str) {
         }
         standard_print(format!("{}: not found \n", args).as_str()); 
     }
+}
+
+fn execute_command(exec_info: &ExecutableInfo, args: &str) {
+    let mut command = Command::new(&exec_info.full_path);
+
+    if !args.is_empty() {
+        let arg_list: Vec<&str> = args.split_whitespace().collect();
+        command.args(&arg_list);
+    }
+
+    command.execute().ok();
 }
 
 fn main() {
@@ -117,7 +136,14 @@ fn main() {
                     // Call the type_command function with the arguments
                     type_command(args);
                 },
-                _ => {}
+                _ => {
+                    // We have verify that command is an executable in PATH
+                    // So we can safely run it
+                    let args: &str = extract_arguments(&input);
+                    let exec_info = search_executable(&command);
+                    execute_command(&exec_info, args);
+                    continue;
+                }
             }
         }
     }
