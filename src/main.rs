@@ -1,7 +1,14 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
+use std::fs;
+use std::os::unix::fs::PermissionsExt;
 
 const VALID_COMMANDS : [&str; 3] = ["exit", "echo", "type"];
+
+struct ExecutableInfo {
+    full_path: String,
+    valid: bool,
+}
 
 fn standard_print(text: &str) {
     print!("{}", text);
@@ -30,16 +37,55 @@ fn check_command(input: &str) -> bool {
     VALID_COMMANDS.contains(&trimmed)
 }
 
+fn file_is_executable(file_path: &str) -> bool {
+    let metadata = fs::metadata(file_path);
+    if let Ok(meta) = metadata {
+        let permissions = meta.permissions();
+        if permissions.mode() & 0o111 != 0 {
+            return true;
+        }
+    }
+    false
+}
+
+fn search_executable(target: &str) -> ExecutableInfo {
+    let path = std::env::var("PATH").unwrap_or(String::new());
+    if !path.is_empty() {
+        let paths: Vec<&str> = path.split(':').collect();
+        for p in paths {
+            let full_path = format!("{}/{}", p, target);
+            if
+                std::path::Path::new(&full_path).exists() &&
+                file_is_executable(&full_path)
+            {
+                return ExecutableInfo {
+                    full_path,
+                    valid: true,
+                };
+            }
+        }
+    }
+    ExecutableInfo {
+        full_path: String::new(),
+        valid: false,
+    }
+}
+
 fn echo_command(args: &str) {
     standard_print(args);
     standard_print("\n");
 }
 
 fn type_command(args: &str) {
-    // Check if it's a valid command
     if check_command(args) {
         standard_print(format!("{} is a shell builtin\n", args).as_str());
     } else {
+        // Check if it's an executable in PATH
+        let exec_info = search_executable(args);
+        if exec_info.valid {
+            standard_print(format!("{} is {}\n", args, exec_info.full_path).as_str());
+            return;
+        }
         standard_print(format!("{}: not found \n", args).as_str()); 
     }
 }
